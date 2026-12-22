@@ -1,0 +1,29 @@
+# One-time job: copy the exported web build from gravy-3d-fps-godot-copy into this repository,
+# so the copy can be deleted. Removed again as soon as it has run.
+name: Import the web build
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-web-build.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the build
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/12shamali12/gravy-3d-fps-godot-copy.git /tmp/copy
+          cp -r /tmp/copy/build ./build
+          cp /tmp/copy/export_presets.cfg.txt ./export_presets.cfg.txt
+          git config user.name '12shamali12'
+          git config user.email '114297778+12shamali12@users.noreply.github.com'
+          git add -f build export_presets.cfg.txt
+          git commit -m 'Add the web build, from the copy of this repository'
+          git push origin HEAD:main
